@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Absensi SMPN 2 Sukaratu</title>
+    <!-- Library QR Scanner -->
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <style>
+        :root {
+            --blue: #1D4ED8;
+            --electric-blue: #2563EB;
+            --yellow: #FACC15;
+            --dark: #0F172A;
+            --bg-slate: #F8FAFC;
+            --green-glow: #DCFCE7;
+            --green-text: #15803D;
+            --orange-glow: #FFEDD5;
+            --orange-text: #C2410C;
+        }
+
+        body {
+            font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-slate);
+            color: var(--dark);
+            margin: 0;
+            padding: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            background-color: white;
+            border-radius: 32px;
+            padding: 24px;
+            width: 100%;
+            max-width: 440px;
+            box-shadow: 0 20px 40px rgba(15, 23, 42, 0.06);
+            border: 1px solid #E2E8F0;
+            box-sizing: border-box;
+        }
+
+        .header-card {
+            background: linear-gradient(135deg, var(--electric-blue), var(--blue));
+            border-radius: 24px;
+            padding: 20px;
+            color: white;
+            text-align: center;
+            margin-bottom: 24px;
+            box-shadow: 0 10px 20px rgba(37, 99, 235, 0.15);
+        }
+
+        .school-badge {
+            background-color: var(--yellow);
+            color: var(--dark);
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-weight: 800;
+            display: inline-block;
+            margin-bottom: 12px;
+            font-size: 11px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            font-size: 24px;
+            margin: 0 0 6px 0;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle { color: #93C5FD; font-size: 13px; margin: 0; }
+
+        .select-box { position: relative; margin-bottom: 20px; }
+
+        select {
+            width: 100%;
+            padding: 16px;
+            border-radius: 16px;
+            border: 2px solid #E2E8F0;
+            font-size: 15px;
+            outline: none;
+            font-weight: 700;
+            color: var(--dark);
+            background-color: #F1F5F9;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        select:focus {
+            border-color: var(--electric-blue);
+            background-color: white;
+        }
+
+        #reader {
+            width: 100%;
+            border-radius: 24px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            border: none !important;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+        }
+
+        .btn-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .btn {
+            border: none;
+            padding: 14px;
+            border-radius: 16px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-download { background-color: var(--yellow); color: var(--dark); }
+        .btn-clear { background-color: #FEE2E2; color: #EF4444; }
+        .btn:active { transform: scale(0.97); }
+
+        .data-section { border-top: 1px solid #F1F5F9; padding-top: 20px; }
+
+        .tab-menu {
+            display: flex;
+            background-color: #F1F5F9;
+            padding: 4px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            background: none;
+            border: none;
+            padding: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #64748B;
+            cursor: pointer;
+            border-radius: 8px;
+        }
+
+        .tab-btn.active { background-color: white; color: var(--dark); box-shadow: 0 2px 6px rgba(0,0,0,0.05); }
+
+        .section-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #64748B;
+        }
+
+        .history-list {
+            max-height: 240px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .history-card {
+            background-color: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 16px;
+            padding: 14px 16px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .student-details h4 { margin: 0 0 4px 0; font-size: 14px; font-weight: 700; color: var(--dark); }
+        .student-meta { display: flex; gap: 10px; font-size: 11px; color: #64748B; font-weight: 500; }
+        .class-tag { background-color: #E2E8F0; color: var(--dark); padding: 2px 6px; border-radius: 4px; font-weight: 700; }
+        
+        .status-pill { padding: 6px 12px; border-radius: 10px; font-size: 11px; font-weight: 800; text-transform: uppercase; }
+        .pill-masuk { background-color: var(--green-glow); color: var(--green-text); }
+        .pill-pulang { background-color: var(--orange-glow); color: var(--orange-text); }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="header-card">
+        <div class="school-badge">✨ SMPN 2 SUKARATU</div>
+        <h1>E-ABSENSI DIGITAL</h1>
+        <p class="subtitle">Pilih kelas & scan kartu QR kamu</p>
+    </div>
+
+    <div class="select-box">
+        <select id="kelas">
+            <option value="" disabled selected>⚡ PILIH KELAS SEKARANG</option>
+            <optgroup label="KELAS 7">
+                <option value="7A">Kelas 7A</option> <option value="7B">Kelas 7B</option> <option value="7C">Kelas 7C</option>
+                <option value="7D">Kelas 7D</option> <option value="7E">Kelas 7E</option> <option value="7F">Kelas 7F</option>
+            </optgroup>
+            <optgroup label="KELAS 8">
+                <option value="8A">Kelas 8A</option> <option value="8B">Kelas 8B</option> <option value="8C">Kelas 8C</option>
+                <option value="8D">Kelas 8D</option> <option value="8E">Kelas 8E</option> <option value="8F">Kelas 8F</option>
+            </optgroup>
+            <optgroup label="KELAS 9">
+                <option value="9A">Kelas 9A</option> <option value="9B">Kelas 9B</option> <option value="9C">Kelas 9C</option>
+                <option value="9D">Kelas 9D</option> <option value="9E">Kelas 9E</option> <option value="9F">Kelas 9F</option>
+            </optgroup>
+        </select>
+    </div>
+
+    <div id="reader"></div>
+
+    <div class="btn-group">
+        <button class="btn btn-download" onclick="downloadExcel()">📥 Download Excel Rapi</button>
+        <button class="btn btn-clear" onclick="hapusData()">🗑️ Kosongkan Data</button>
+    </div>
+    
+    <div class="data-section">
+        <div class="tab-menu">
+            <button class="tab-btn active" id="tabTerbaru" onclick="switchTab('terbaru')">🕒 TERBARU</button>
+            <button class="tab-btn" id="tabPerKelas" onclick="switchTab('perkelas')">🏫 PER KELAS</button>
+        </div>
+
+        <div class="section-info">
+            <span id="labelTampilan">Daftar Absen Terkini</span>
+            <span style="color: var(--electric-blue);" id="totalData">0 Anak</span>
+        </div>
+
+        <div class="history-list" id="historyContainer"></div>
+    </div>
+</div>
+
+<script>
+    let isProcessing = false;
+    let currentTab = 'terbaru'; 
+
+    function speakGoogle(text) {
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'id-ID';
+            window.speechSynthesis.speak(utterance);
+        }
+    }
+
+    function switchTab(tabName) {
+        currentTab = tabName;
+        document.getElementById('tabTerbaru').classList.toggle('active', tabName === 'terbaru');
+        document.getElementById('tabPerKelas').classList.toggle('active', tabName === 'perkelas');
+        document.getElementById('labelTampilan').innerText = tabName === 'terbaru' ? 'Daftar Absen Terkini' : 'Urutan Sesuai Kelas (7-9)';
+        renderHistory();
+    }
+
+    function renderHistory() {
+        let dataLokal = JSON.parse(localStorage.getItem('dataAbsensi') || '[]');
+        document.getElementById('totalData').innerText = `${dataLokal.length} Log`;
+        
+        const container = document.getElementById('historyContainer');
+        container.innerHTML = ''; 
+
+        if(dataLokal.length === 0) {
+            container.innerHTML = `<p style="color:#94A3B8; font-size:13px; text-align:center; padding: 20px 0;">Belum ada riwayat absensi.</p>`;
+            return;
+        }
+
+        let dataTampil = [...dataLokal];
+        if (currentTab === 'terbaru') {
+            dataTampil.reverse();
+        } else {
+            dataTampil.sort((a, b) => {
+                if (a.kelas !== b.kelas) return a.kelas.localeCompare(b.kelas);
+                return a.nama.localeCompare(b.nama);
+            });
+        }
+
+        dataTampil.forEach(siswa => {
+            const card = document.createElement('div');
+            card.className = 'history-card';
+            let statusClass = siswa.status === 'Masuk' ? 'pill-masuk' : 'pill-pulang';
+            let jamSaja = siswa.waktu.split(' ')[1] || siswa.waktu;
+
+            card.innerHTML = `
+                <div class="student-details">
+                    <h4>${siswa.nama}</h4>
+                    <div class="student-meta">
+                        <span class="class-tag">${siswa.kelas}</span>
+                        <span>🕒 ${jamSaja}</span>
+                    </div>
+                </div>
+                <div class="status-pill ${statusClass}">${siswa.status}</div>
+            `;
+            container.appendChild(card);
+        });
+    }
+
+    function onScanSuccess(decodedText, decodedResult) {
+        if (isProcessing) return;
+
+        const kelasSelector = document.getElementById('kelas');
+        const kelasDipilih = kelasSelector.value;
+
+        if (!kelasDipilih) {
+            isProcessing = true;
+            speakGoogle("Silakan pilih kelas terlebih dahulu");
+            alert('Waduh! Tolong pilih kelas kamu dulu sebelum scan QR ya.');
+            setTimeout(() => { isProcessing = false; }, 2000);
+            return;
+        }
+
+        let dataLokal = JSON.parse(localStorage.getItem('dataAbsensi') || '[]');
+        let riwayatSiswa = dataLokal.filter(item => item.nama === decodedText);
+        let statusAbsen = "";
+
+        if (riwayatSiswa.length === 0) {
+            statusAbsen = "Masuk";
+        } else if (riwayatSiswa.length === 1) {
+            let lastScanTime = riwayatSiswa[0].timestamp;
+            let selisihMenit = (Date.now() - lastScanTime) / 1000 / 60;
+
+            if (selisihMenit < 5) {
+                isProcessing = true;
+                speakGoogle("Mohon tunggu beberapa saat untuk scan pulang");
+                setTimeout(() => { isProcessing = false; }, 3000);
+                return;
+            }
+            statusAbsen = "Pulang";
+        } else {
+            isProcessing = true;
+            speakGoogle("Maaf, kamu sudah absen masuk dan pulang hari ini");
+            setTimeout(() => { isProcessing = false; }, 3000);
+            return;
+        }
+
+        isProcessing = true;
+        
+        if (statusAbsen === "Masuk") {
+            speakGoogle("Scan berhasil, selamat pagi");
+        } else {
+            speakGoogle("Scan berhasil, hati-hati di jalan");
+        }
+
+        let opsiWaktu = { hour: '2-digit', minute: '2-digit', second: '2-digit' };
+        let waktuString = new Date().toLocaleDateString('id-ID') + ' ' + new Date().toLocaleTimeString('id-ID', opsiWaktu);
+
+        let dataBaru = {
+            timestamp: Date.now(),
+            waktu: waktuString,
+            nama: decodedText,
+            kelas: kelasDipilih,
+            status: statusAbsen
+        };
+
+        dataLokal.push(dataBaru);
+        localStorage.setItem('dataAbsensi', JSON.stringify(dataLokal));
+        renderHistory();
+        setTimeout(() => { isProcessing = false; }, 2500);
+    }
+
+    // FUNGSI BARU: DOWNLOAD FORMAT .XLS BERBASIS TABEL HTML (DIJAMIN RAPI DI WPS)
+    function downloadExcel() {
+        let dataLokal = JSON.parse(localStorage.getItem('dataAbsensi') || '[]');
+        if (dataLokal.length === 0) {
+            speakGoogle("Data masih kosong");
+            alert('Belum ada data untuk di-download!');
+            return;
+        }
+
+        // Urutkan per kelas
+        dataLokal.sort((a, b) => {
+            if (a.kelas !== b.kelas) return a.kelas.localeCompare(b.kelas);
+            return a.nama.localeCompare(b.nama);
+        });
+
+        // Membuat format Tabel HTML (WPS Office membaca ini dengan sangat sempurna)
+        let tableHTML = '<html xmlns:x="urn:schemas-microsoft-com:office:excel">';
+        tableHTML += '<head><meta charset="UTF-8"></head><body>';
+        tableHTML += '<table border="1">';
+        tableHTML += '<tr>';
+        tableHTML += '<th style="background-color:#FDE047;">WAKTU ABSEN</th>';
+        tableHTML += '<th style="background-color:#FDE047;">NAMA SISWA</th>';
+        tableHTML += '<th style="background-color:#FDE047;">KELAS</th>';
+        tableHTML += '<th style="background-color:#FDE047;">STATUS</th>';
+        tableHTML += '</tr>';
+
+        dataLokal.forEach(row => {
+            tableHTML += `<tr>`;
+            tableHTML += `<td>${row.waktu}</td>`;
+            tableHTML += `<td>${row.nama}</td>`;
+            tableHTML += `<td>${row.kelas}</td>`;
+            tableHTML += `<td>${row.status}</td>`;
+            tableHTML += `</tr>`;
+        });
+        
+        tableHTML += '</table></body></html>';
+
+        // Download sebagai ekstensi .xls
+        let blob = new Blob([tableHTML], { type: 'application/vnd.ms-excel' });
+        let url = URL.createObjectURL(blob);
+        let link = document.createElement("a");
+        link.setAttribute("href", url);
+        link.setAttribute("download", "Data_Absensi_Terurut_Rapi.xls");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    function hapusData() {
+        if (confirm('Yakin ingin menghapus semua log absensi hari ini?')) {
+            localStorage.removeItem('dataAbsensi');
+            renderHistory();
+            speakGoogle("Data berhasil dikosongkan");
+        }
+    }
+
+    const html5QrcodeScanner = new Html5QrcodeScanner("reader", { fps: 15, qrbox: {width: 220, height: 220} }, false);
+    html5QrcodeScanner.render(onScanSuccess);
+    renderHistory();
+</script>
+
+</body>
+</html>
